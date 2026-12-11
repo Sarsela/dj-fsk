@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Заказы</title>
+</head>
+<body>
+  <h1>Заказы</h1>
+
+  <p><a href="{% url 'index' %}">На главную</a></p>
+
+  {% if messages %}
+    <ul>
+      {% for m in messages %}
+        <li>{{ m }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post" action="{% url 'order-create' %}">
+    {% csrf_token %}
+
+    <p>
+      <label>Адрес<br>
+        <input name="address" placeholder="ул. Ленина, 1" required>
+      </label>
+    </p>
+
+    <p>
+      <label>Расстояние, км<br>
+        <input name="distance_km" type="number" step="0.01" min="0.01"
+               placeholder="5.5" required>
+      </label>
+    </p>
+
+    <p>
+      <label>Тип доставки<br>
+        <select name="delivery_type" required>
+          <option value="">— выберите —</option>
+          {% for dt in delivery_types %}
+            <option value="{{ dt.pk }}">{{ dt.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </p>
+
+    <p>
+      <label>Когда доставить<br>
+        <input name="delivery_at" type="datetime-local">
+      </label>
+    </p>
+
+    <button type="submit">Создать заказ</button>
+  </form>
+
+  <hr>
+
+<table border="1" cellpadding="6">
+  <tr>
+    <th>#</th>
+    <th>Адрес</th>
+    <th>Тип</th>
+    <th>Км</th>
+    <th>Когда</th>
+    <th>Статус</th>
+    <th>Цена</th>
+    <th></th>
+  </tr>
+  {% for o in orders %}
+  <tr>
+    <td>{{ o.pk }}</td>
+    <td>{{ o.address }}</td>
+    <td>{{ o.delivery_type }}</td>
+    <td>{{ o.distance_km }}</td>
+    <td>
+      {% if o.delivery_at %}
+        {{ o.delivery_at|date:"d.m.Y H:i" }}
+      {% else %}
+        —
+      {% endif %}
+    </td>
+    <td>{{ o.get_status_display }}</td>
+    <td>{% if o.price %}{{ o.price }} ₽{% else %}—{% endif %}</td>
+    <td>
+      <form method="post"
+            action="{% url 'order-delete' o.pk %}"
+            style="display:inline"
+            onsubmit="return confirm('Удалить заказ #{{ o.pk }}?');">
+        {% csrf_token %}
+        <button type="submit">Удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="8">Заказов нет</td></tr>
+  {% endfor %}
+</table>
+</body>
+</html>

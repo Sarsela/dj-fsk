@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Сервис расчёта доставки</title>
+  <style>
+    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin: 12px 0; }
+    .btn { display: inline-block; padding: 8px 16px; margin: 4px 8px 4px 0;
+           border: 1px solid #007bff; border-radius: 6px; text-decoration: none;
+           color: #007bff; }
+    .btn.primary { background: #007bff; color: #fff; }
+    .muted { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Сервис расчёта доставки</h1>
+  <p class="muted">создайте заказ с рассчетом стоимости</p>
+
+  {% if user.is_authenticated %}
+    <div class="card">
+      <p>Вы вошли как <strong>{{ user.username }}</strong>.</p>
+
+      <a class="btn primary" href="{% url 'order-list' %}">Мои заказы</a>
+      <a class="btn" href="{% url 'order-list' %}">Создать заказ</a>
+
+      <form method="post" action="{% url 'logout' %}" style="display:inline">
+        {% csrf_token %}
+        <button class="btn" type="submit">Выйти</button>
+      </form>
+    </div>
+  {% else %}
+    <div class="card">
+      <p>Войдите, чтобы посмотреть свои заказы или создать новый.</p>
+
+      <a class="btn primary" href="{% url 'login' %}">Войти</a>
+      <a class="btn" href="{% url 'register' %}">Зарегистрироваться</a>
+    </div>
+
+    <div class="card">
+      <p class="muted">Уже есть аккаунт? Просто войдите — заказы сохраняются за вами.</p>
+      <a class="btn" href="{% url 'login' %}?next={% url 'order-list' %}">Войти и перейти к заказам</a>
+    </div>
+  {% endif %}
+
+  <p class="muted"><a href="/admin/">Админка</a></p>
+</body>
+</html>
